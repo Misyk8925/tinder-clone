@@ -111,10 +111,16 @@ h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.15; }
 .nav-button {
   font: inherit;
   font-size: 0.9375rem;
-  background: none;
-  border: 0;
-  padding: 0.5rem 0;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: transparent;
+  border: 1.5px solid var(--brand);
+  border-radius: 999px;
+  padding: 0.5rem 1.125rem;
   cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+  &:hover { background: var(--brand-soft); color: var(--text-primary); }
+  &:active { transform: translateY(1px); }
 }
 
 .demo-note { color: var(--text-muted); font-size: 0.9375rem; margin: -1rem 0 1.5rem; }
@@ -337,6 +343,6 @@ h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.15; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-primary, .btn-secondary, .tab { transition: none; }
+  .btn-primary, .btn-secondary, .tab, .nav-button { transition: none; }
   .diagram .edge.flow, .diagram .edge.secure { animation: none; }
 }
