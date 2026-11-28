@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { forkJoin, of } from 'rxjs';
@@ -6,6 +6,7 @@ import { catchError, map } from 'rxjs/operators';
 
 import { LikesService } from '../../core/services/likes.service';
 import { ProfileService } from '../../core/services/profile.service';
+import { SavedProfilesService } from '../../core/services/saved-profiles.service';
 import { SwipeService } from '../../core/services/swipe.service';
 import { KeycloakService } from '../../core/services/keycloak.service';
 import { SubscriptionService } from '../../core/services/subscription.service';
@@ -144,6 +145,33 @@ interface LikerCard {
               </div>
             </article>
           }
+        </section>
+      }
+
+      @if (savedProfiles().length > 0) {
+        <section class="saved-section" aria-labelledby="saved-heading">
+          <div class="saved-header">
+            <h2 id="saved-heading">Saved</h2>
+            <span class="count-badge">{{ savedProfiles().length }}</span>
+          </div>
+          <ul class="saved-list">
+            @for (profile of savedProfiles(); track profile.profileId) {
+              <li class="saved-item">
+                <div class="saved-avatar" aria-hidden="true">{{ savedInitial(profile.name) }}</div>
+                <div class="saved-copy">
+                  <span class="saved-name">{{ profile.name }}</span><span class="saved-age">, {{ profile.age }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn-remove"
+                  (click)="removeSaved(profile.profileId)"
+                  [attr.aria-label]="'Remove ' + profile.name"
+                >
+                  Remove
+                </button>
+              </li>
+            }
+          </ul>
         </section>
       }
     </div>
@@ -489,6 +517,84 @@ interface LikerCard {
     .active-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
     .profile-copy p { margin: 3px 0 0; overflow: hidden; color: var(--text-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 
+    .saved-section {
+      flex: 0 0 auto;
+      width: min(100%, 1080px);
+      margin: 0 auto;
+      padding: 8px 14px 28px;
+    }
+    .saved-header {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+    }
+    .saved-header h2 {
+      margin: 0;
+      color: var(--text-primary);
+      font-family: var(--font-editorial);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .saved-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .saved-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: var(--shadow-float);
+    }
+    .saved-avatar {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--surface-3), var(--brand-soft));
+      color: var(--brand-ink);
+      font-family: var(--font-editorial);
+      font-size: 19px;
+      font-weight: 600;
+    }
+    .saved-copy {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--text-primary);
+      font-size: 15px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .saved-name { font-weight: 700; }
+    .saved-age { font-weight: 500; color: var(--text-secondary); }
+    .btn-remove {
+      min-height: 36px;
+      padding: 0 13px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-remove:hover { color: var(--text-primary); border-color: var(--brand-border); background: var(--brand-soft); }
+    .btn-remove:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
     @media (min-width: 768px) {
       .toast-msg { bottom: 24px; }
       .page-header {
@@ -505,6 +611,9 @@ interface LikerCard {
       .page-header p { display: block; margin: 7px 0 0; color: var(--text-muted); font-size: 14px; }
       .title-row h1 { font-size: 40px; }
       .likes-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 10px 32px 48px; gap: 28px 18px; }
+      .saved-section { padding: 8px 32px 48px; }
+      .saved-header h2 { font-size: 26px; }
+      .saved-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
       .premium-gate { min-height: 660px; padding: 12px 32px 54px; }
       .teaser-stage { min-height: 590px; }
       .teaser-grid { gap: 16px; padding: 16px; }
@@ -516,13 +625,15 @@ interface LikerCard {
     }
   `]
 })
-export class LikesComponent implements OnInit {
+export class LikesComponent implements OnInit, OnDestroy {
   private likesService = inject(LikesService);
   private profileService = inject(ProfileService);
+  private savedProfilesService = inject(SavedProfilesService);
   private swipeService = inject(SwipeService);
   private keycloak = inject(KeycloakService);
   private subscriptionService = inject(SubscriptionService);
 
+  readonly savedProfiles = this.savedProfilesService.savedProfiles;
   likers = signal<LikerCard[]>([]);
   loading = signal(true);
   forbidden = signal(false);
@@ -545,6 +656,20 @@ export class LikesComponent implements OnInit {
       next: (p) => { this.myProfileId = p.profileId; },
     });
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+  }
+
+  savedInitial(name: string): string {
+    const trimmed = name.trim();
+    return trimmed ? trimmed[0].toUpperCase() : '?';
+  }
+
+  removeSaved(profileId: string): void {
+    this.savedProfilesService.remove(profileId);
+    this.showToast('Removed');
   }
 
   load(): void {

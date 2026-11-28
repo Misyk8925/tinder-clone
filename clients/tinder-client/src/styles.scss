@@ -148,6 +148,10 @@ lucide-icon svg {
   stroke-width: var(--icon-stroke-width);
 }
 
+lucide-icon svg.saved-fill {
+  fill: currentColor;
+}
+
 ::selection {
   background: rgba(156, 206, 43, 0.25);
   color: var(--text-primary);

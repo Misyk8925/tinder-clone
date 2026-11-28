@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, QueryList, signal, ViewChildren } from '@angular/core';
+import { Component, computed, inject, OnDestroy, OnInit, QueryList, signal, ViewChildren } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgClass } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
@@ -9,6 +9,7 @@ import { SwipeService } from '../../core/services/swipe.service';
 import { MatchService } from '../../core/services/match.service';
 import { SwipeCardComponent } from '../../shared/components/swipe-card/swipe-card.component';
 import { ReportService } from '../../core/services/report.service';
+import { SavedProfilesService } from '../../core/services/saved-profiles.service';
 import { Profile, RewindErrorCode, RewindResponse } from '../../core/models/profile.model';
 
 @Component({
@@ -91,6 +92,22 @@ import { Profile, RewindErrorCode, RewindResponse } from '../../core/models/prof
             </button>
             <button type="button" class="action-button like" (click)="swipeRight()" aria-label="Like">
               <lucide-icon name="heart" [size]="30" strokeWidth="1.8" />
+            </button>
+            <button
+              type="button"
+              class="action-button save"
+              [class.saved]="isCurrentProfileSaved()"
+              (click)="toggleSaveCurrentProfile()"
+              [disabled]="!currentProfile() || !!leavingId()"
+              [attr.aria-pressed]="isCurrentProfileSaved()"
+              aria-label="Save for later"
+            >
+              <lucide-icon
+                name="bookmark"
+                [size]="22"
+                strokeWidth="1.9"
+                [class]="isCurrentProfileSaved() ? 'saved-fill' : ''"
+              />
             </button>
           </div>
         }
@@ -256,14 +273,16 @@ import { Profile, RewindErrorCode, RewindResponse } from '../../core/models/prof
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: clamp(20px, 8vw, 34px);
+      gap: clamp(10px, 3.5vw, 24px);
       flex: 0 0 auto;
       width: 100%;
+      padding: 0 12px;
     }
 
     .action-button {
-      width: clamp(72px, 19vw, 82px);
-      height: clamp(72px, 19vw, 82px);
+      width: clamp(58px, 16vw, 76px);
+      height: clamp(58px, 16vw, 76px);
+      flex-shrink: 0;
       display: grid;
       place-items: center;
       border-radius: 50%;
@@ -280,10 +299,17 @@ import { Profile, RewindErrorCode, RewindResponse } from '../../core/models/prof
     .action-button:disabled { opacity: 0.42; cursor: not-allowed; box-shadow: none; }
     .action-button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 
-    .action-button.rewind {
-      width: clamp(50px, 13vw, 56px);
-      height: clamp(50px, 13vw, 56px);
+    .action-button.rewind,
+    .action-button.save {
+      width: clamp(44px, 12vw, 56px);
+      height: clamp(44px, 12vw, 56px);
       color: var(--text-primary);
+    }
+
+    .action-button.save.saved {
+      color: var(--brand-strong);
+      border-color: var(--brand-border);
+      background: var(--brand-soft);
     }
 
     .empty-actions {
@@ -464,6 +490,8 @@ import { Profile, RewindErrorCode, RewindResponse } from '../../core/models/prof
       .deck-area { padding-top: 4px; gap: 5px; }
       .action-buttons { min-height: 66px; }
       .action-button { width: 52px; height: 52px; }
+      .action-button.rewind,
+      .action-button.save { width: 44px; height: 44px; }
       .action-button.standout { width: 60px; height: 60px; }
     }
   `]
@@ -473,12 +501,18 @@ export class DiscoverComponent implements OnInit, OnDestroy {
 
   private profileService = inject(ProfileService);
   private reports = inject(ReportService);
+  private savedProfiles = inject(SavedProfilesService);
   private swipeService = inject(SwipeService);
   private matchService = inject(MatchService);
   private router = inject(Router);
 
   profiles = signal<DeckCard[]>([]);
   currentIndex = signal(0);
+  currentProfile = computed<DeckCard | null>(() => this.profiles()[this.currentIndex()] ?? null);
+  isCurrentProfileSaved = computed<boolean>(() => {
+    const current = this.currentProfile();
+    return current ? this.savedProfiles.isSaved(current.profileId) : false;
+  });
   leavingId = signal<string | null>(null);
   loading = signal(true);
   matchedProfile = signal<DeckCard | null>(null);
@@ -624,6 +658,20 @@ export class DiscoverComponent implements OnInit, OnDestroy {
   swipeRight(): void {
     if (this.leavingId()) return;
     this.topCard()?.triggerSwipe('right');
+  }
+
+  toggleSaveCurrentProfile(): void {
+    const current = this.currentProfile();
+    if (!current || this.leavingId()) return;
+    const wasSaved = this.savedProfiles.isSaved(current.profileId);
+    const isNowSaved = this.savedProfiles.toggle({
+      profileId: current.profileId,
+      name: current.name,
+      age: current.age,
+    });
+    if (isNowSaved !== wasSaved) {
+      this.showToast(isNowSaved ? 'Saved' : 'Removed');
+    }
   }
 
   canRewind(): boolean {

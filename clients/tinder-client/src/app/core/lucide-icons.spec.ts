@@ -13,4 +13,8 @@ describe('profile Lucide icon registration', () => {
   it('Given report actions use flag, when icons are provided, then Flag is registered', () => {
     expect(APP_LUCIDE_ICONS.Flag).toBeDefined();
   });
+
+  it('Given Discover Save for later uses bookmark, when icons are provided, then Bookmark is registered', () => {
+    expect(APP_LUCIDE_ICONS.Bookmark).toBeDefined();
+  });
 });
