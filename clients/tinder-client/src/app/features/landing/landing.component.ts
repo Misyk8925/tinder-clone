@@ -74,7 +74,8 @@ export class LandingComponent {
     { name: 'Deck and Deck Read', tech: 'Spring Boot, Quarkus, Redis', role: 'Ranked decks built async, served CQRS-style' },
     { name: 'Profiles and Location', tech: 'Spring Boot, Go, PostGIS', role: 'Profile data and geo queries' },
     { name: 'Photos', tech: 'FastAPI, S3', role: 'Uploads and image variants' },
-    { name: 'Subscriptions', tech: 'Stripe, gRPC', role: 'Premium role granted to Profiles' },
+    { name: 'Sign-in', tech: 'Keycloak, Google', role: 'Email or Google account; one JWT, checked at the gateway' },
+    { name: 'Subscriptions', tech: 'Stripe Checkout, webhooks, gRPC', role: 'Webhook events stored before processing; premium granted to Profiles' },
   ];
 
   current(): Decision {
