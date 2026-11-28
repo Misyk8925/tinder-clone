@@ -2,12 +2,14 @@ import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { KeycloakService } from './core/services/keycloak.service';
+import { isDemoMode } from './core/demo/demo-mode';
 
 /** Where `/` sends a visitor: the public landing page or the app itself. */
-const rootRedirect = (): string => {
-  const keycloak = inject(KeycloakService);
-  // TODO(human): return 'discover' or 'welcome' for this visitor.
-  return 'welcome';
+export const rootRedirect = (): string => {
+  // Keycloak's check-sso has already run in APP_INITIALIZER, so this is known here.
+  // Demo tabs (and the design-preview build) go straight into the app too.
+  const signedIn = inject(KeycloakService).isAuthenticated();
+  return signedIn || isDemoMode() ? 'discover' : 'welcome';
 };
 
 export const routes: Routes = [
