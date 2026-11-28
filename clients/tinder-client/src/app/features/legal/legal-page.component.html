@@ -10,7 +10,7 @@
   <main class="legal-body">
     @if (kind === 'impressum') {
       <h1>Impressum</h1>
-      <p class="lead">{{ info.purpose }}</p>
+      <p class="lead">Information under § 5 ECG and disclosure under § 25 MedienG.</p>
 
       <h2>Operator</h2>
       <address>
@@ -19,6 +19,9 @@
         {{ info.city }}<br />
         {{ info.country }}
       </address>
+
+      <h2>Purpose of this site</h2>
+      <p>{{ info.purpose }}</p>
 
       <h2>Contact</h2>
       <p>Email: {{ info.email }}</p>
@@ -58,6 +61,9 @@
 
       <h2>Hosting</h2>
       <p>{{ info.hosting }}</p>
+
+      <h2>Cloudflare</h2>
+      <p>Requests to lunari.misyk.tech and auth.misyk.tech pass through Cloudflare, Inc. (101 Townsend Street, San Francisco, USA), which protects and delivers the site. Cloudflare sees your IP address and request details, and may process them in the USA. This is in our legitimate interest in a secure, available site (Art. 6(1)(f) GDPR).</p>
 
       <h2>Your rights</h2>
       <p>You can ask for access to, correction or deletion of your data, restrict or object to its use, and take it with you. Write to {{ info.email }}. You can also complain to the data protection authority in your country.</p>
