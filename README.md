@@ -2,7 +2,11 @@
 
 A dating app built as microservices: CQRS deck reads, transactional outbox on Kafka, mTLS between services, and role-aware rate limits at the gateway.
 
-**Live:** https://lunari.misyk.tech (choose **Try the demo** to use it with sample data, no account needed) · [UI walkthrough (GIF)](docs/demo/preview-walkthrough.gif)
+**Live:** https://lunari.misyk.tech · [UI walkthrough (GIF)](docs/demo/preview-walkthrough.gif)
+
+Two ways in:
+- **Try the demo:** sample profiles, likes and chats in your browser. No account, nothing reaches the backend.
+- **Sign in:** register through Keycloak and use the real stack: your swipes go through the gateway, Kafka and the match service.
 
 [![Policy](https://github.com/Misyk8925/tinder-clone/actions/workflows/policy.yml/badge.svg)](https://github.com/Misyk8925/tinder-clone/actions/workflows/policy.yml)
 [![Security](https://github.com/Misyk8925/tinder-clone/actions/workflows/security.yml/badge.svg)](https://github.com/Misyk8925/tinder-clone/actions/workflows/security.yml)
