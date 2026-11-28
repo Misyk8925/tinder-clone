@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { KeycloakService } from '../../core/services/keycloak.service';
 import { enterDemoMode } from '../../core/demo/demo-mode';
 
@@ -17,6 +17,7 @@ interface Decision {
 @Component({
   selector: 'app-landing',
   standalone: true,
+  imports: [RouterLink],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
