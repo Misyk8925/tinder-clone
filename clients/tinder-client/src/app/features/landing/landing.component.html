@@ -1,0 +1,194 @@
+<div class="landing">
+  <header class="nav wrap">
+    <span class="wordmark">Lunari</span>
+    <nav class="nav-links" aria-label="Site">
+      <a class="nav-link" [href]="repoUrl" target="_blank" rel="noopener">Source on GitHub</a>
+      <button type="button" class="nav-link nav-button" (click)="signIn()">Sign in</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title">A dating app, built like infrastructure.</h1>
+        <p class="lede">CQRS decks, a Kafka outbox and mTLS behind every swipe.</p>
+        <p class="demo-note">The demo runs on sample data. No account needed.</p>
+        <div class="actions">
+          <button type="button" class="btn-primary" (click)="tryDemo()">Try the demo</button>
+          <a class="btn-secondary" [href]="repoUrl" target="_blank" rel="noopener">Read the code</a>
+        </div>
+      </div>
+      <figure class="phone hero-phone">
+        <img src="assets/landing/discover.png" width="390" height="844"
+             alt="Lunari discover screen with a profile card ready to swipe" />
+      </figure>
+    </section>
+
+    <section class="features wrap" aria-labelledby="features-title">
+      <h2 id="features-title">Everything a dating app needs</h2>
+      <ul class="feature-row">
+        @for (f of features; track f.img) {
+          <li>
+            <figure class="phone">
+              <img [src]="'assets/landing/' + f.img + '.png'" width="390" height="844" loading="lazy"
+                   [alt]="'Lunari ' + f.title + ' screen'" />
+            </figure>
+            <h3>{{ f.title }}</h3>
+            <p>{{ f.text }}</p>
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="path wrap" aria-labelledby="path-title">
+      <figure class="phone">
+        <img src="assets/landing/chat.png" width="390" height="844" loading="lazy"
+             alt="Lunari chat screen after a match" />
+      </figure>
+      <div>
+        <h2 id="path-title">One swipe, end to end</h2>
+        <ol class="steps">
+          @for (step of swipePath; track step.service) {
+            <li>
+              <span class="step-name">{{ step.service }}</span>
+              <span class="step-detail">{{ step.detail }}</span>
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="decisions wrap" aria-labelledby="decisions-title">
+      <div class="decisions-head">
+        <h2 id="decisions-title">Decisions, and what they cost</h2>
+        <a class="text-link" [href]="decisionsUrl" target="_blank" rel="noopener">Read the full write-up</a>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Architecture decisions" (keydown)="onTabKey($event)">
+        @for (d of decisions; track d.id) {
+          <button type="button" role="tab" class="tab" [id]="'tab-' + d.id"
+                  [attr.aria-selected]="active() === d.id" [attr.aria-controls]="'panel-' + d.id"
+                  [tabIndex]="active() === d.id ? 0 : -1" (click)="active.set(d.id)">
+            {{ d.label }}
+          </button>
+        }
+      </div>
+
+      <div class="panel" role="tabpanel" [id]="'panel-' + current().id" [attr.aria-labelledby]="'tab-' + current().id">
+        <div class="diagram">
+          @switch (current().id) {
+            @case ('outbox') {
+              <svg viewBox="0 0 640 330" role="img" aria-label="A swipe request writes a swipe row and an outbox row in one Postgres transaction; a publisher sends outbox rows to Kafka, retrying, and dead-letters failures.">
+                <defs><marker id="ah-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="ah" /></marker></defs>
+                <rect class="node" x="10" y="135" width="120" height="56" rx="14" />
+                <text class="t" x="70" y="168">Swipe</text>
+                <rect class="zone" x="170" y="40" width="200" height="246" rx="22" />
+                <text class="cap" x="270" y="68">one transaction</text>
+                <rect class="node" x="190" y="96" width="160" height="56" rx="14" />
+                <text class="t" x="270" y="129">swipes row</text>
+                <rect class="node hot" x="190" y="186" width="160" height="56" rx="14" />
+                <text class="t" x="270" y="219">outbox row</text>
+                <rect class="node" x="410" y="186" width="110" height="56" rx="14" />
+                <text class="t" x="465" y="219">Publisher</text>
+                <rect class="node hot" x="555" y="186" width="75" height="56" rx="14" />
+                <text class="t" x="592" y="219">Kafka</text>
+                <rect class="node ghost" x="410" y="272" width="110" height="46" rx="14" />
+                <text class="t muted" x="465" y="300">dead letter</text>
+                <path class="edge" d="M130 163 190 124M130 163 190 214" marker-end="url(#ah-o)" />
+                <path class="edge flow" d="M350 214H410M520 214H555" marker-end="url(#ah-o)" />
+                <path class="edge dashed" d="M465 242V272" marker-end="url(#ah-o)" />
+                <path class="edge" d="M440 186C440 140 490 140 490 186" marker-end="url(#ah-o)" />
+                <text class="cap" x="465" y="134">retry</text>
+              </svg>
+            }
+            @case ('cqrs') {
+              <svg viewBox="0 0 640 330" role="img" aria-label="The client calls the gateway, which calls Deck Read. Deck Read serves decks from its Redis and asks Deck to ensure a deck on a miss. Deck builds decks from profile events on Kafka.">
+                <defs><marker id="ah-c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="ah" /></marker></defs>
+                <text class="cap" x="160" y="28">read side</text>
+                <text class="cap" x="535" y="28">write side</text>
+                <line class="divider" x1="420" y1="20" x2="420" y2="320" />
+                <rect class="node" x="10" y="60" width="110" height="56" rx="14" />
+                <text class="t" x="65" y="93">Browser</text>
+                <rect class="node" x="10" y="200" width="110" height="56" rx="14" />
+                <text class="t" x="65" y="233">Gateway</text>
+                <rect class="node hot" x="170" y="200" width="200" height="56" rx="14" />
+                <text class="t" x="270" y="233">Deck Read, Quarkus</text>
+                <rect class="node" x="200" y="60" width="140" height="56" rx="14" />
+                <text class="t" x="270" y="93">Redis</text>
+                <rect class="node" x="460" y="200" width="160" height="56" rx="14" />
+                <text class="t" x="540" y="233">Deck, Spring</text>
+                <rect class="node" x="460" y="60" width="160" height="56" rx="14" />
+                <text class="t" x="540" y="93">Kafka events</text>
+                <path class="edge flow" d="M65 116V200M120 228H170M270 200V116" marker-end="url(#ah-c)" />
+                <path class="edge" d="M540 116V200" marker-end="url(#ah-c)" />
+                <path class="edge" d="M460 214C410 150 380 120 340 96" marker-end="url(#ah-c)" />
+                <text class="cap" x="430" y="140">builds</text>
+                <path class="edge dashed" d="M370 240H460" marker-end="url(#ah-c)" />
+                <text class="cap" x="415" y="290">ensure on miss</text>
+              </svg>
+            }
+            @case ('mtls') {
+              <svg viewBox="0 0 640 330" role="img" aria-label="Above the line, the browser reaches only the gateway with a JWT and a per-role rate limit. Below the line, Deck calls Profiles and the swipe-history Consumer over mTLS.">
+                <defs><marker id="ah-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="ah" /></marker></defs>
+                <text class="cap start" x="10" y="28">public</text>
+                <text class="cap start" x="10" y="172">internal</text>
+                <line class="divider" x1="10" y1="145" x2="630" y2="145" />
+                <rect class="node" x="40" y="50" width="130" height="56" rx="14" />
+                <text class="t" x="105" y="83">Browser</text>
+                <rect class="node hot" x="390" y="50" width="200" height="56" rx="14" />
+                <text class="t" x="490" y="83">Gateway</text>
+                <path class="edge flow" d="M170 78H390" marker-end="url(#ah-m)" />
+                <text class="cap" x="280" y="66">JWT, role rate limit</text>
+                <rect class="node" x="40" y="215" width="130" height="56" rx="14" />
+                <text class="t" x="105" y="248">Deck</text>
+                <rect class="node" x="390" y="185" width="200" height="50" rx="14" />
+                <text class="t" x="490" y="215">Profiles</text>
+                <rect class="node" x="390" y="260" width="200" height="50" rx="14" />
+                <text class="t" x="490" y="290">Swipe history</text>
+                <path class="edge secure" d="M170 235 390 210M170 250 390 285" marker-end="url(#ah-m)" />
+                <text class="cap" x="280" y="210">mTLS</text>
+                <text class="cap" x="280" y="296">mTLS</text>
+              </svg>
+            }
+          }
+        </div>
+        <div class="story">
+          <h3>{{ current().title }}</h3>
+          <dl>
+            <dt>Failure</dt><dd>{{ current().failure }}</dd>
+            <dt>Shipped</dt><dd>{{ current().shipped }}</dd>
+            <dt>Cost</dt><dd>{{ current().cost }}</dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="stack wrap" aria-labelledby="stack-title">
+      <h2 id="stack-title">The rest of the system</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Service</th><th scope="col">Built with</th><th scope="col">Job</th></tr>
+        </thead>
+        <tbody>
+          @for (row of stack; track row.name) {
+            <tr><th scope="row">{{ row.name }}</th><td>{{ row.tech }}</td><td>{{ row.role }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="close wrap" aria-labelledby="close-title">
+      <h2 id="close-title">Swipe it, then read how it works.</h2>
+      <p class="demo-note">Deck, likes and chats with sample profiles, right in your browser.</p>
+      <div class="actions">
+        <button type="button" class="btn-primary" (click)="tryDemo()">Try the demo</button>
+        <a class="btn-secondary" [href]="repoUrl" target="_blank" rel="noopener">Read the code</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer wrap">
+    <span class="wordmark">Lunari</span>
+    <span class="foot-note">A portfolio project. Screens are from the running app.</span>
+  </footer>
+</div>

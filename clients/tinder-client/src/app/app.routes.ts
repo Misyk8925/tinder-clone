@@ -1,11 +1,25 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { KeycloakService } from './core/services/keycloak.service';
+
+/** Where `/` sends a visitor: the public landing page or the app itself. */
+const rootRedirect = (): string => {
+  const keycloak = inject(KeycloakService);
+  // TODO(human): return 'discover' or 'welcome' for this visitor.
+  return 'welcome';
+};
 
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'discover',
+    redirectTo: rootRedirect,
     pathMatch: 'full'
+  },
+  {
+    path: 'welcome',
+    title: 'Lunari: a dating app built as microservices',
+    loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
   },
   {
     path: 'login',

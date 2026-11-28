@@ -194,6 +194,7 @@ import { DeckCard } from '../../../core/models/deck.model';
       bottom: 12px;
       width: 38px;
       height: 38px;
+      padding: 0;
       display: grid;
       place-items: center;
       border: 1px solid var(--card-border);

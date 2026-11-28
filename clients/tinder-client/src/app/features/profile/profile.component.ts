@@ -1,3 +1,4 @@
+import { isDemoMode } from '../../core/demo/demo-mode';
 import {
   AfterViewChecked,
   Component,
@@ -19,7 +20,6 @@ import { KeycloakService } from '../../core/services/keycloak.service';
 import { SubscriptionService } from '../../core/services/subscription.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { Photo, Profile, profilePhotoId } from '../../core/models/profile.model';
-import { environment } from '../../../environments/environment';
 import { mergeProfilePhotos } from '../../core/utils/profile-photo-merge';
 import {
   PHOTO_UPLOAD_MAX_BYTES,
@@ -894,7 +894,7 @@ export class ProfileComponent implements OnInit, AfterViewChecked, OnDestroy {
   }
 
   private syncPremiumFromStripe(): void {
-    if (environment.designPreview) return;
+    if (isDemoMode()) return;
     this.subscriptionService.syncEntitlement().subscribe({
       next: () => void this.applyPremiumRole(),
       error: () => void this.applyPremiumRole()

@@ -1,3 +1,4 @@
+import { isDemoMode } from '../../core/demo/demo-mode';
 import {
   Component, inject, OnInit, OnDestroy, signal,
   ViewChild, ViewChildren, QueryList, ElementRef, AfterViewChecked, HostListener
@@ -935,7 +936,7 @@ export class ChatComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  readonly previewMode = environment.designPreview;
+  previewMode = isDemoMode();
 
   sendMessage(): void {
     const text = this.messageText.trim();
