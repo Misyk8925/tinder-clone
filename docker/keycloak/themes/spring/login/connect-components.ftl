@@ -1,4 +1,6 @@
-<#assign cssFingerprint="1d54f36cc8ea">
+<#assign cssFingerprint="5c54cf594ab3">
+<#-- Legal pages live in the Angular client; the login host is a different origin. -->
+<#assign legalBaseUrl="https://lunari.misyk.tech">
 <#assign jsFingerprint="6fa24d7b98ec">
 
 <#macro brandPanel eyebrow title copy>
@@ -31,4 +33,11 @@
     <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/>
     <circle cx="12" cy="12" r="2.6"/>
   </svg>
+</#macro>
+
+<#macro legalLinks>
+  <nav class="legal-links" aria-label="Legal">
+    <a href="${legalBaseUrl}/impressum">Impressum</a>
+    <a href="${legalBaseUrl}/datenschutz">Privacy policy</a>
+  </nav>
 </#macro>

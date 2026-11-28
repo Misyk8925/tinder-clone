@@ -955,3 +955,28 @@ button.connect-button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Impressum and privacy links, required on every page that collects personal data. */
+.legal-links {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding: 16px 0 24px;
+  font-size: 12px;
+}
+
+.legal-links a {
+  color: var(--connect-text-soft);
+  text-decoration: none;
+}
+
+.legal-links a:hover {
+  color: var(--connect-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-links a:focus-visible {
+  outline: 3px solid rgba(156, 206, 43, 0.45);
+  outline-offset: 3px;
+}

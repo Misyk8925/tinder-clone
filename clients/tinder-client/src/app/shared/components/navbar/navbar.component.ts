@@ -362,7 +362,7 @@ export class NavbarComponent {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event: NavigationEnd) => {
-      this.hidden = event.urlAfterRedirects.includes('/chat/') || event.urlAfterRedirects.includes('/location-permission') || event.urlAfterRedirects.startsWith('/welcome');
+      this.hidden = event.urlAfterRedirects.includes('/chat/') || event.urlAfterRedirects.includes('/location-permission') || ['/welcome', '/impressum', '/datenschutz'].some(path => event.urlAfterRedirects.startsWith(path));
     });
   }
 
