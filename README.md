@@ -4,6 +4,10 @@ A dating app built as microservices: CQRS deck reads, transactional outbox on Ka
 
 **Live:** https://lunari.misyk.tech · [UI walkthrough (GIF)](docs/demo/preview-walkthrough.gif)
 
+Two ways in:
+- **Try the demo:** sample profiles, likes and chats in your browser. No account, nothing reaches the backend.
+- **Sign in:** register through Keycloak and use the real stack: your swipes go through the gateway, Kafka and the match service.
+
 [![Policy](https://github.com/Misyk8925/tinder-clone/actions/workflows/policy.yml/badge.svg)](https://github.com/Misyk8925/tinder-clone/actions/workflows/policy.yml)
 [![Security](https://github.com/Misyk8925/tinder-clone/actions/workflows/security.yml/badge.svg)](https://github.com/Misyk8925/tinder-clone/actions/workflows/security.yml)
 
@@ -39,6 +43,8 @@ Requires Docker and a JDK (for generating local certs).
 ```
 
 Open http://localhost:4200, register two users, create profiles, then swipe → match → chat. Keycloak runs at http://localhost:9080 (realm `spring`). The demo needs no Stripe or S3; photos are kept in memory.
+
+UI only, no Docker: `npm run start:preview` in `clients/tinder-client` serves the app on sample data (deck, likes, chats), the same data behind **Try the demo**.
 
 For a production-like stack, copy `.env.prod.example` to `.env`, fill in the secrets, and run:
 

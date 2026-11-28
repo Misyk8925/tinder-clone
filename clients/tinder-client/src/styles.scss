@@ -152,6 +152,11 @@ lucide-icon svg.saved-fill {
   fill: currentColor;
 }
 
+/* Inline svg adds a descender gap under the icon, nudging it above centre. */
+.expand-control lucide-icon svg {
+  display: block;
+}
+
 ::selection {
   background: rgba(156, 206, 43, 0.25);
   color: var(--text-primary);

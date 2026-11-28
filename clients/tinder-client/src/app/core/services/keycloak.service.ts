@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { exitDemoMode, isDemoMode } from '../demo/demo-mode';
 import Keycloak from 'keycloak-js';
 import { environment } from '../../../environments/environment';
 import { ChatHistoryCache } from './chat-history.cache';
@@ -18,7 +19,7 @@ export class KeycloakService {
   }
 
   async init(): Promise<boolean> {
-    if (environment.designPreview) return true;
+    if (isDemoMode()) return true;
     const authenticated = await this.keycloak.init({
       onLoad: 'check-sso',
       silentCheckSsoRedirectUri: window.location.origin + '/silent-check-sso.html',
@@ -30,17 +31,31 @@ export class KeycloakService {
 
   login(): void {
     if (environment.designPreview) return;
+    if (isDemoMode()) {
+      // Keycloak was never initialised in this tab: leave the demo and boot the real app,
+      // whose auth guard then sends the visitor to sign in.
+      exitDemoMode();
+      this.chatHistoryCache.clear();
+      window.location.assign('/discover');
+      return;
+    }
     this.keycloak.login();
   }
 
   logout(): void {
     if (environment.designPreview) return;
+    if (isDemoMode()) {
+      exitDemoMode();
+      this.chatHistoryCache.clear();
+      window.location.assign('/welcome');
+      return;
+    }
     this.chatHistoryCache.clear();
     this.keycloak.logout({ redirectUri: window.location.origin });
   }
 
   async getToken(): Promise<string | undefined> {
-    if (environment.designPreview) return undefined;
+    if (isDemoMode()) return undefined;
     if (this.keycloak.isTokenExpired(30)) {
       await this.keycloak.updateToken(30);
     }
@@ -48,7 +63,7 @@ export class KeycloakService {
   }
 
   isAuthenticated(): boolean {
-    if (environment.designPreview) return true;
+    if (isDemoMode()) return true;
     return !!this.keycloak.authenticated;
   }
 
@@ -71,12 +86,12 @@ export class KeycloakService {
   }
 
   hasPremium(): boolean {
-    if (environment.designPreview) return true;
+    if (isDemoMode()) return true;
     return this.hasRole(PREMIUM_REALM_ROLE);
   }
 
   async refreshRoles(): Promise<void> {
-    if (environment.designPreview) return;
+    if (isDemoMode()) return;
     await this.keycloak.updateToken(-1);
   }
 }

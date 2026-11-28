@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
+import { isDemoMode } from '../demo/demo-mode';
 import { delay, of, throwError } from 'rxjs';
-import { environment } from '../../../environments/environment';
 import { Hobby, Preferences, Profile, profilePhotoId } from '../models/profile.model';
 import { DeckCard } from '../models/deck.model';
 import { previewTextBlocked } from '../preview/preview-moderation';
@@ -99,7 +99,7 @@ const previewProfiles = new Map<string, Profile>([
 ]);
 
 export const designPreviewInterceptor: HttpInterceptorFn = (request, next) => {
-  if (!environment.designPreview) return next(request);
+  if (!isDemoMode()) return next(request);
 
   const url = request.url;
   if (request.method === 'GET' && url.endsWith('/api/v1/profiles/me')) {
@@ -257,6 +257,11 @@ export const designPreviewInterceptor: HttpInterceptorFn = (request, next) => {
     }
     applyPreviewProfileWrite(request.body);
     return of(new HttpResponse({ status: 200, body: { message: 'saved', id: myProfile.profileId } }));
+  }
+
+  // Anything the fixtures don't cover stays local, so a demo never calls the backend unauthenticated.
+  if (url.includes('/api/') || url.includes('/rest/')) {
+    return of(new HttpResponse({ status: 204, body: null }));
   }
 
   return next(request);
