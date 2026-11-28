@@ -22,6 +22,18 @@ export const routes: Routes = [
     loadComponent: () => import('./features/landing/landing.component').then(m => m.LandingComponent)
   },
   {
+    path: 'impressum',
+    title: 'Impressum | Lunari',
+    data: { kind: 'impressum' },
+    loadComponent: () => import('./features/legal/legal-page.component').then(m => m.LegalPageComponent)
+  },
+  {
+    path: 'datenschutz',
+    title: 'Privacy policy | Lunari',
+    data: { kind: 'privacy' },
+    loadComponent: () => import('./features/legal/legal-page.component').then(m => m.LegalPageComponent)
+  },
+  {
     path: 'login',
     loadComponent: () => import('./features/login/login.component').then(m => m.LoginComponent)
   },

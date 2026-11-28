@@ -115,6 +115,7 @@
         </div>
       </div>
     </section>
+    <@connect.legalLinks/>
   </main>
 </body>
 </html>

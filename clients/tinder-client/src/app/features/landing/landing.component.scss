@@ -208,6 +208,10 @@ h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.15; }
   border-top: 1px solid var(--border);
 }
 
+.foot-links { display: flex; gap: 1.25rem; }
+
+.stripe-note { margin: 1.5rem 0 0; }
+
 .foot-note { color: var(--text-muted); font-size: 0.875rem; }
 
 /* ─── Features ─── */
